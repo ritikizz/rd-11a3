@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Chọn ngẫu nhiên | Lớp 11A3</title>
+  <meta name="description" content="Bảng lật sân bay chọn học sinh ngẫu nhiên tự động cho Lớp 11A3 — đồng bộ thời gian thực qua Firebase." />
+  <style>
+    :root {
+      --bg: #111114;
+      --surface: #18181c;
+      --surface-2: #212127;
+      --border: #2c2c34;
+      --border-strong: #3d3d48;
+      --ink: #f4f1ea;
+      --ink-muted: #a1a1aa;
+      --ink-faint: #71717a;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --blue: #60a5fa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; font-size: inherit; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #2a2a31 0%, #1d1d22 100%);
+      border: 1px solid var(--border-strong);
+      color: var(--amber-bright);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .btn:hover { background: #2c2c34; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #111114;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--amber-bright); border-color: var(--amber-bright); }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.22); }
+
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { color: var(--ink); background: #2c2c34; }
+    .icon-btn.admin-on {
+      color: var(--amber-bright);
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--amber-soft);
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-bright); border-color: rgba(245, 158, 11, 0.3); }
+    .badge-green { background: var(--green-soft); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
+    .badge-mono { font-family: var(--font-mono); }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    /* Controls Bar (Normal Mode) */
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--amber-bright);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      height: 32px;
+      overflow: hidden;
+    }
+    .stepper button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      width: 30px;
+      height: 100%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper button:hover { background: var(--surface-2); color: var(--ink); }
+    .stepper input {
+      width: 38px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      outline: none;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input {
+      accent-color: var(--amber);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Scheduled Session Banner */
+    .session-banner {
+      background: linear-gradient(180deg, #1d1d23 0%, #17171c 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .session-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--amber-bright);
+    }
+
+    .session-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .countdown-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .countdown-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .countdown-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--amber-bright);
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       SOLARI SPLIT-FLAP AIRPORT BOARD
+    ============================================================ */
+    .solari-board {
+      background: #141418;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .solari-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #26262e;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .solari-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 120px;
+      justify-content: center;
+    }
+
+    .solari-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 88px 86px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flap {
+      background: linear-gradient(180deg, #27272e 0%, #222228 49%, #121216 50%, #1c1c22 100%);
+      border: 1px solid #33333c;
+      border-radius: 7px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--amber-bright);
+      position: relative;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 3px 8px rgba(0,0,0,0.38);
+      transition: transform 0.09s ease;
+    }
+    .flap::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .flap.slot { text-align: center; font-size: 14px; color: #e4e4e7; padding: 12px 4px; }
+    .flap.time { text-align: center; font-size: 13px; color: #cbd5e1; padding: 12px 4px; }
+    .flap.stat { text-align: center; font-size: 11.5px; padding: 12px 4px; color: var(--ink-muted); }
+    .flap.stat.locked { color: var(--green); }
+    .flap.stat.active { color: var(--amber-bright); }
+    .flap.flipping { color: #fef3c7; transform: scaleY(0.92); }
+
+    .solari-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #26262e;
+    }
+
+    /* History / Result Export Bar */
+    .result-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .res-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .res-chip .stt { font-family: var(--font-mono); font-size: 11px; color: var(--amber-bright); }
+    .res-chip .tm { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-sm { max-width: 420px; }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15.5px; }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .field input, .field select {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--amber); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    /* Admin Session Cards & Viewer Table */
+    .session-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .session-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { background: var(--surface-2); color: var(--ink-muted); font-weight: 600; }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 6px;
+    }
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .roster-item.picked { opacity: 0.4; text-decoration: line-through; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #27272e;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive Mobile */
+    @media (max-width: 680px) {
+      .container { padding: 12px 10px 28px; }
+      .brand h1 { font-size: 15px; }
+      .brand p { display: none; }
+      .solari-board { padding: 12px 10px; }
+      .solari-row {
+        grid-template-columns: 38px minmax(0, 1fr) 68px;
+        gap: 6px;
+      }
+      .flap.stat { display: none; }
+      .flap { font-size: 14px; padding: 10px 8px; }
+      .flap.slot { font-size: 12px; }
+      .flap.time { font-size: 11.5px; }
+      .solari-foot .btn-primary { width: 100%; height: 42px; font-size: 14.5px; }
+      .countdown-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">11A3</div>
+        <div>
+          <h1>CHỌN NGẪU NHIÊN | LỚP 11A3</h1>
+          <p>Bảng Lật Sân Bay • NH 2026–2027 • 34 học sinh (20 Nam / 14 Nữ)</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btnRosterView" class="btn btn-sm" type="button">Danh sách (34)</button>
+        <button id="btnSound" class="btn btn-sm" type="button" title="Bật/tắt âm thanh">Âm thanh: Bật</button>
+        <!-- Admin Gear Icon Only -->
+        <button id="btnAdminGear" class="icon-btn" type="button" aria-label="Quản trị viên" title="Quản trị viên">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scheduled Session Banner (Only shown when ?session=CODE) -->
+    <section id="sessionBanner" class="session-banner" style="display:none;">
+      <div class="session-top">
+        <div>
+          <span class="badge badge-amber" id="sessCodeBadge">MÃ PHIÊN: —</span>
+          <h2 class="session-title" id="sessTitleDisplay">Đang tải phiên...</h2>
+          <div class="session-meta">
+            <span class="badge" id="sessTimeBadge">Giờ quay: —</span>
+            <span class="badge" id="sessTargetBadge">Đối tượng: —</span>
+            <span class="badge" id="sessCountBadge">Số lượng: —</span>
+            <span class="badge badge-green" id="sessOnlineBadge">Đang xem: 1 người</span>
+          </div>
+        </div>
+        <div class="countdown-box">
+          <div class="countdown-label" id="countdownLabel">Đếm ngược</div>
+          <div class="countdown-val" id="countdownVal">--:--:--</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <span id="sessHintText" style="font-size:12px; color:var(--ink-muted);">Kết quả được đồng bộ thời gian thực trên toàn bộ thiết bị đang mở phiên này.</span>
+        <div class="ctrl-group">
+          <button id="btnAdminInspectLive" class="btn btn-sm" type="button" style="display:none;">Xem thiết bị/IP đang online</button>
+          <button id="btnExitSession" class="btn btn-sm" type="button">Về chế độ thường</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Normal Mode Controls -->
+    <section id="normalControls" class="panel">
+      <div class="controls-grid">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Đối tượng:</span>
+          <div class="seg-group" id="genderFilter">
+            <button type="button" class="seg-btn active" data-g="all">Cả lớp (34)</button>
+            <button type="button" class="seg-btn" data-g="male">Nam (20)</button>
+            <button type="button" class="seg-btn" data-g="female">Nữ (14)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">Số lượng:</span>
+          <div class="stepper">
+            <button type="button" id="stepMinus">−</button>
+            <input type="number" id="pickCountInput" value="1" min="1" max="34" aria-label="Số lượng chọn" />
+            <button type="button" id="stepPlus">+</button>
+          </div>
+          <label class="check-label">
+            <input type="checkbox" id="noRepeatCheck" checked />
+            <span>Không chọn lại HS đã chọn</span>
+          </label>
+          <span class="badge badge-green badge-mono" id="poolBadge">Còn: 34/34</span>
+          <button type="button" id="btnResetPool" class="btn btn-sm">Đặt lại</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solari Split-Flap Airport Board -->
+    <section class="solari-board" aria-live="polite">
+      <div class="solari-head">
+        <span id="boardStatusLeft">DEPARTURE • LỚP 11A3 • CSPRNG</span>
+        <span id="boardStatusRight">SẴN SÀNG • 3 GIÂY / BẠN</span>
+      </div>
+
+      <div class="solari-rows" id="solariRows"></div>
+
+      <div class="solari-foot">
+        <div class="ctrl-group">
+          <span class="badge badge-mono" id="seedBadge">MÃ LƯỢT: #READY</span>
+          <span style="font-size:12px; color:var(--ink-faint);" id="delayHint">Mỗi bạn quay ngẫu nhiên 3 giây</span>
+        </div>
+        <div class="ctrl-group" id="normalTriggerWrap">
+          <button type="button" id="btnJoinSession" class="btn btn-sm">Vào mã phiên</button>
+          <button type="button" id="btnStartDraw" class="btn btn-primary">Quay ngẫu nhiên (1 bạn)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results & Export TXT Section -->
+    <section class="panel">
+      <div class="controls-grid">
+        <div>
+          <strong style="font-size:13.5px;">Kết quả hiện tại (<span id="totalPickedCount">0</span> bạn)</strong>
+          <div style="font-size:12px; color:var(--ink-muted);" id="exportSubtitle">Chưa có kết quả quay nào.</div>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" id="btnCopyAll" class="btn btn-sm" disabled>Copy kết quả</button>
+          <button type="button" id="btnDownloadTxt" class="btn btn-sm" disabled>Tải file .TXT</button>
+        </div>
+      </div>
+      <div class="result-list" id="resultList"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Roster View -->
+  <div class="modal-backdrop" id="rosterModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Danh sách Lớp 11A3 (34 học sinh)</h3>
+        <button type="button" class="btn btn-sm" data-close="rosterModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px; color:var(--ink-muted);">
+          20 Nam • 14 Nữ (trích xuất chính xác từ bảng danh sách NH 2026–2027). Học sinh đã được chọn sẽ gạch ngang khi bật "Không chọn lại HS đã chọn".
+        </div>
+        <div class="roster-grid" id="rosterGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Login -->
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>Đăng nhập Quản trị viên</h3>
+        <button type="button" class="btn btn-sm" data-close="adminLoginModal">Đóng</button>
+      </div>
+      <form id="adminLoginForm" class="modal-body">
+        <div class="field">
+          <label for="adminEmail">Email Quản trị viên</label>
+          <input type="email" id="adminEmail" required autocomplete="username" placeholder="admin@11a3.vn" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Mật khẩu</label>
+          <input type="password" id="adminPassword" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <div id="loginError" style="color:var(--red); font-size:12px; display:none;"></div>
+        <button type="submit" class="btn btn-primary" id="btnLoginSubmit">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Dashboard -->
+  <div class="modal-backdrop" id="adminPanelModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3>Quản trị viên • Lên lịch phiên quay</h3>
+          <div style="font-size:11.5px; color:var(--ink-muted);" id="adminUserEmail"></div>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="btn btn-sm btn-danger" id="btnAdminLogout">Đăng xuất</button>
+          <button type="button" class="btn btn-sm" data-close="adminPanelModal">Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- Create Scheduled Session Form -->
+        <form id="createSessionForm" class="panel" style="background:var(--bg); display:flex; flex-direction:column; gap:10px;">
+          <strong style="font-size:13.5px; color:var(--amber-bright);">Tạo phiên quay hẹn giờ mới</strong>
+          <div class="form-row">
+            <div class="field">
+              <label for="fTitle">Tên mục ngẫu nhiên</label>
+              <input type="text" id="fTitle" required placeholder="VD: Kiểm tra bài cũ môn Văn" />
+            </div>
+            <div class="field">
+              <label for="fCode">Mã phiên (để trống để tự tạo)</label>
+              <input type="text" id="fCode" placeholder="VD: A3-2026" maxlength="20" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fTime">Thời gian tự động quay</label>
+              <input type="datetime-local" id="fTime" required />
+            </div>
+            <div class="field">
+              <label for="fGender">Đối tượng</label>
+              <select id="fGender">
+                <option value="all">Cả lớp (34)</option>
+                <option value="male">Nam (20)</option>
+                <option value="female">Nữ (14)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fCount">Số lượng học sinh</label>
+              <input type="number" id="fCount" value="3" min="1" max="34" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Tạo phiên & Lấy link chia sẻ</button>
+        </form>
+
+        <!-- Sessions List -->
+        <div>
+          <strong style="font-size:13.5px;">Các phiên đã tạo</strong>
+          <div id="adminSessionsList" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+            <span style="font-size:12.5px; color:var(--ink-muted);">Đang tải danh sách phiên...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Live Viewers Inspector -->
+  <div class="modal-backdrop" id="viewersModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="viewersModalTitle">Chi tiết người đang xem phiên</h3>
+        <button type="button" class="btn btn-sm" data-close="viewersModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px; color:var(--ink-muted);" id="viewersSummary">Đang kết nối dữ liệu thời gian thực...</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Thiết bị</th>
+                <th>HĐH / Trình duyệt</th>
+                <th>Màn hình</th>
+                <th>IP mạng</th>
+                <th>Vào lúc</th>
+              </tr>
+            </thead>
+            <tbody id="viewersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDK v10 (Nhẹ, chạy trực tiếp trên GitHub Pages không cần build) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    /* ============================================================
+       1. CẤU HÌNH FIREBASE & DANH SÁCH CHÍNH XÁC LỚP 11A3 (34 HS)
+    ============================================================ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyDRa2qUt9q9B7ae2tY6-6LknOz_KnosF3g",
+      authDomain: "rd-11a3.firebaseapp.com",
+      databaseURL: "https://rd-11a3-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "rd-11a3",
+      storageBucket: "rd-11a3.firebasestorage.app",
+      messagingSenderId: "65550648018",
+      appId: "1:65550648018:web:c4f7d2654b2ca08396e70b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    // Danh sách 34 học sinh lớp 11A3 (NH 2026 - 2027) phân loại chính xác theo file PDF
+    const STUDENTS = [
+      { id: 1,  name: "Bùi Tuyết Anh",           gender: "female" },
+      { id: 2,  name: "Đỗ Phan Hoài Anh",        gender: "male"   },
+      { id: 3,  name: "Nguyễn Hoàng Ngân Anh",   gender: "female" },
+      { id: 4,  name: "Nguyễn Huỳnh Tuấn Anh",   gender: "male"   },
+      { id: 5,  name: "Nguyễn Tuấn Anh",         gender: "male"   },
+      { id: 6,  name: "Lê Đình Nhật Bằng",       gender: "male"   },
+      { id: 7,  name: "Lê Nguyễn Ngọc Bích",     gender: "female" },
+      { id: 8,  name: "Nguyễn Đoàn Bảo Chi",     gender: "female" },
+      { id: 9,  name: "Nguyễn Tường Duy",        gender: "male"   },
+      { id: 10, name: "Ngô Gia Đạt",             gender: "male"   },
+      { id: 11, name: "Phạm Quỳnh Giang",        gender: "female" },
+      { id: 12, name: "Đoàn Thanh Huy",          gender: "male"   },
+      { id: 13, name: "Lê Hoàng Nhựt Huy",       gender: "male"   },
+      { id: 14, name: "Lê Huỳnh Hoàng Huy",      gender: "male"   },
+      { id: 15, name: "Trần Thanh Huy",          gender: "male"   },
+      { id: 16, name: "Lâm Minh Nguyễn Khang",   gender: "male"   },
+      { id: 17, name: "Huỳnh Gia Khiêm",         gender: "male"   },
+      { id: 18, name: "Lê Tuấn Kiệt",            gender: "male"   },
+      { id: 19, name: "Nguyễn Tuấn Minh",        gender: "male"   },
+      { id: 20, name: "Tôn Gia Nghi",            gender: "female" },
+      { id: 21, name: "Đoàn Nguyễn Phương Nhi",  gender: "female" },
+      { id: 22, name: "Phan Trọng Phú",          gender: "male"   },
+      { id: 23, name: "Lê Trần Duy Phước",       gender: "male"   },
+      { id: 24, name: "Phạm Tấn Tài",            gender: "male"   },
+      { id: 25, name: "Phan Nguyễn Hoàng Thiện", gender: "male"   },
+      { id: 26, name: "Võ Ngọc Thịnh",           gender: "male"   },
+      { id: 27, name: "Phạm Đào Kim Thư",        gender: "female" },
+      { id: 28, name: "Nguyễn Ngọc Bích Trâm",   gender: "female" },
+      { id: 29, name: "Nguyễn Phượng Trinh",     gender: "female" },
+      { id: 30, name: "Đặng Lê Ngọc Trọng",      gender: "male"   },
+      { id: 31, name: "Nguyễn Thị Mộng Tuyền",   gender: "female" },
+      { id: 32, name: "Nguyễn Minh Tuyết",       gender: "female" },
+      { id: 33, name: "Nguyễn Thị Tường Vy",     gender: "female" },
+      { id: 34, name: "Nguyễn Thị Như Ý",        gender: "female" }
+    ];
+
+    const DELAY_PER_STUDENT_MS = 3000; // Delay ngẫu nhiên 1 bạn = 3 giây
+
+    /* ============================================================
+       2. TIỆN ÍCH CSPRNG, THỜI GIAN & ÂM THANH
+    ============================================================ */
+    function cryptoRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      const arr = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+      let v;
+      do {
+        window.crypto.getRandomValues(arr);
+        v = arr[0];
+      } while (v >= limit);
+      return v % maxExclusive;
+    }
+
+    function cryptoShuffle(list) {
+      const a = [...list];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = cryptoRandInt(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randomHex(bytesLen = 3) {
+      const b = new Uint8Array(bytesLen);
+      window.crypto.getRandomValues(b);
+      return Array.from(b, x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    const pad2 = n => String(n).padStart(2, "0");
+
+    function formatHMS(ms) {
+      const d = new Date(ms);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function formatFullDateTime(ms) {
+      const d = new Date(ms);
+      return `${formatHMS(ms)} ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function genderLabel(g) {
+      if (g === "male") return "Nam";
+      if (g === "female") return "Nữ";
+      return "Cả lớp";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Web Audio API (nhẹ, không cần tải file mp3)
+    let audioCtx = null;
+    function playTick(freq = 360, dur = 0.022, vol = 0.025) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function playLockChime() {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        [587.33, 880].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = audioCtx.currentTime + idx * 0.06;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.05, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    /* ============================================================
+       3. TRẠNG THÁI ỨNG DỤNG & ĐỒNG BỘ THỜI GIAN MÁY CHỦ
+    ============================================================ */
+    const state = {
+      gender: "all",
+      pickCount: 1,
+      noRepeat: true,
+      soundOn: true,
+      usedIds: new Set(),
+      results: [], // { id, name, gender, lockedAt }
+      lastSeed: "READY",
+      isRunning: false,
+      activeTimers: [],
+      serverOffset: 0,
+      adminUser: null,
+      // Session mode
+      sessionCode: null,
+      sessionData: null,
+      sessionAnimStarted: false,
+      sessionListeners: [],
+      clientId: "c_" + randomHex(5),
+      viewerInspectListener: null
+    };
+
+    db.ref(".info/serverTimeOffset").on("value", snap => {
+      state.serverOffset = snap.val() || 0;
+    });
+    const serverNow = () => Date.now() + state.serverOffset;
+
+    function clearActiveTimers() {
+      state.activeTimers.forEach(id => {
+        clearInterval(id);
+        clearTimeout(id);
+      });
+      state.activeTimers = [];
+      state.isRunning = false;
+    }
+
+    function getPool(gender = state.gender, respectNoRepeat = state.noRepeat) {
+      return STUDENTS.filter(s => {
+        if (gender !== "all" && s.gender !== gender) return false;
+        if (respectNoRepeat && state.usedIds.has(s.id)) return false;
+        return true;
+      });
+    }
+
+    /* ============================================================
+       4. HIỂN THỊ BẢNG LẬT SÂN BAY (3 GIÂY / 1 BẠN)
+    ============================================================ */
+    const solariRows = document.getElementById("solariRows");
+    const boardStatusLeft = document.getElementById("boardStatusLeft");
+    const boardStatusRight = document.getElementById("boardStatusRight");
+    const seedBadge = document.getElementById("seedBadge");
+    const btnStartDraw = document.getElementById("btnStartDraw");
+
+    function renderIdleBoard(count, placeholderText = "— — — — — — — — — —") {
+      solariRows.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "solari-row";
+        row.innerHTML = `
+          <div class="flap slot">${pad2(i + 1)}</div>
+          <div class="flap name-cell">${placeholderText}</div>
+          <div class="flap time">--:--:--</div>
+          <div class="flap stat">CHỜ</div>
+        `;
+        solariRows.appendChild(row);
+      }
+    }
+
+    /**
+     * Chạy hiệu ứng lật bảng sân bay cho danh sách mục tiêu (mỗi bạn 3 giây).
+     * Hỗ trợ cả chế độ thường lẫn đồng bộ phiên hẹn giờ (nếu vào giữa chừng sẽ tự bắt nhịp theo startedAt).
+     */
+    function runSolariAnimation(targets, poolForVisual, startedAtMs, seed, onComplete) {
+      clearActiveTimers();
+      state.isRunning = true;
+      btnStartDraw.disabled = true;
+      state.lastSeed = seed;
+      seedBadge.textContent = `MÃ LƯỢT: #${seed}`;
+      boardStatusRight.textContent = "ĐANG QUAY...";
+
+      solariRows.innerHTML = "";
+      const rowEls = targets.map((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "solari-row";
+        row.innerHTML = `
+          <div class="flap slot">${pad2(idx + 1)}</div>
+          <div class="flap name-cell">— — — — — —</div>
+          <div class="flap time">--:--:--</div>
+          <div class="flap stat">CHỜ</div>
+        `;
+        solariRows.appendChild(row);
+        return row;
+      });
+
+      const visualPool = poolForVisual.length ? poolForVisual : STUDENTS;
+      let doneCount = 0;
+
+      function finishOne(idx, target) {
+        const row = rowEls[idx];
+        const nameCell = row.querySelector(".name-cell");
+        const timeCell = row.querySelector(".time");
+        const statCell = row.querySelector(".stat");
+        nameCell.textContent = `${pad2(target.id)} • ${target.name.toUpperCase()}`;
+        timeCell.textContent = formatHMS(target.lockedAt);
+        statCell.textContent = "CHỐT";
+        statCell.className = "flap stat locked";
+        doneCount++;
+        if (doneCount === targets.length) {
+          state.isRunning = false;
+          btnStartDraw.disabled = false;
+          boardStatusRight.textContent = `ĐÃ CHỐT ${targets.length} BẠN`;
+          if (onComplete) onComplete();
+        }
+      }
+
+      targets.forEach((target, idx) => {
+        const row = rowEls[idx];
+        const nameCell = row.querySelector(".name-cell");
+        const timeCell = row.querySelector(".time");
+        const statCell = row.querySelector(".stat");
+
+        const rowStartAt = startedAtMs + idx * DELAY_PER_STUDENT_MS;
+        const rowLockAt = target.lockedAt;
+        const now = serverNow();
+
+        // Nếu người xem vào trễ sau khi hàng này đã chốt
+        if (now >= rowLockAt) {
+          finishOne(idx, target);
+          return;
+        }
+
+        const startDelay = Math.max(0, rowStartAt - now);
+        const tStart = setTimeout(() => {
+          statCell.textContent = "LẬT";
+          statCell.className = "flap stat active";
+
+          const iv = setInterval(() => {
+            const cur = serverNow();
+            const remainMs = rowLockAt - cur;
+            if (remainMs <= 0) {
+              clearInterval(iv);
+              playLockChime();
+              finishOne(idx, target);
+              return;
+            }
+            const rnd = visualPool[cryptoRandInt(visualPool.length)];
+            nameCell.textContent = `${pad2(rnd.id)} • ${rnd.name.toUpperCase()}`;
+            nameCell.classList.add("flipping");
+            setTimeout(() => nameCell.classList.remove("flipping"), 45);
+            timeCell.textContent = (remainMs / 1000).toFixed(1) + "s";
+            playTick(330 + (idx % 4) * 35, 0.02, 0.022);
+          }, 85);
+          state.activeTimers.push(iv);
+        }, startDelay);
+        state.activeTimers.push(tStart);
+      });
+    }
+
+    /* ============================================================
+       5. CHẾ ĐỘ QUAY THƯỜNG
+    ============================================================ */
+    function updateNormalUI() {
+      const totalByGender = STUDENTS.filter(s => state.gender === "all" || s.gender === state.gender).length;
+      const avail = getPool().length;
+      document.getElementById("poolBadge").textContent = state.noRepeat
+        ? `Còn: ${avail}/${totalByGender}`
+        : `Tổng: ${totalByGender}`;
+
+      const input = document.getElementById("pickCountInput");
+      input.max = Math.max(1, totalByGender);
+      if (state.pickCount > totalByGender) {
+        state.pickCount = Math.max(1, totalByGender);
+        input.value = state.pickCount;
+      }
+      btnStartDraw.textContent = `Quay ngẫu nhiên (${state.pickCount} bạn)`;
+      boardStatusLeft.textContent = `LỚP 11A3 • ${genderLabel(state.gender).toUpperCase()} • CSPRNG`;
+    }
+
+    function startNormalDraw() {
+      if (state.isRunning || state.sessionCode) return;
+      let pool = getPool();
+      if (pool.length === 0) {
+        showToast("Đã quay hết danh sách! Đang tự động đặt lại.");
+        state.usedIds.clear();
+        pool = getPool();
+        updateNormalUI();
+      }
+      const count = Math.min(state.pickCount, pool.length);
+      if (!count) return;
+
+      const startedAt = serverNow();
+      const seed = randomHex(3);
+      const picked = cryptoShuffle(pool).slice(0, count).map((s, idx) => ({
+        id: s.id,
+        name: s.name,
+        gender: s.gender,
+        lockedAt: startedAt + (idx + 1) * DELAY_PER_STUDENT_MS
+      }));
+
+      runSolariAnimation(picked, pool, startedAt, seed, () => {
+        if (state.noRepeat) picked.forEach(s => state.usedIds.add(s.id));
+        state.results.push(...picked);
+        updateNormalUI();
+        renderResultsPanel();
+      });
+    }
+
+    /* ============================================================
+       6. KẾT QUẢ HIỆN TẠI — COPY & XUẤT FILE TXT
+       Tên file: Random-11A3-hhmmddmmyy.txt
+    ============================================================ */
+    function renderResultsPanel() {
+      const list = document.getElementById("resultList");
+      const countEl = document.getElementById("totalPickedCount");
+      const subEl = document.getElementById("exportSubtitle");
+      const btnCopy = document.getElementById("btnCopyAll");
+      const btnDl = document.getElementById("btnDownloadTxt");
+
+      countEl.textContent = state.results.length;
+      if (!state.results.length) {
+        list.innerHTML = "";
+        subEl.textContent = "Chưa có kết quả quay nào.";
+        btnCopy.disabled = true;
+        btnDl.disabled = true;
+        return;
+      }
+
+      btnCopy.disabled = false;
+      btnDl.disabled = false;
+      subEl.textContent = state.sessionCode && state.sessionData
+        ? `Phiên hẹn giờ: ${state.sessionData.title} (Mã: ${state.sessionCode})`
+        : `Chế độ quay thường • Đối tượng: ${genderLabel(state.gender)}`;
+
+      list.innerHTML = state.results.map((r, i) => `
+        <div class="res-chip">
+          <span class="stt">#${i + 1} (STT ${pad2(r.id)})</span>
+          <span>${r.name}</span>
+          <span class="tm">${formatHMS(r.lockedAt)}</span>
+        </div>
+      `).join("");
+    }
+
+    function buildTxtReport() {
+      const now = new Date();
+      const lines = [
+        "==================================================",
+        "       KẾT QUẢ CHỌN NGẪU NHIÊN | LỚP 11A3",
+        "==================================================",
+        `Trang web      : ${document.title}`,
+        `Đường dẫn      : ${window.location.href}`,
+        `Ngày giờ xuất  : ${formatFullDateTime(now.getTime())}`,
+        `Mã lượt CSPRNG : #${state.lastSeed}`
+      ];
+
+      if (state.sessionCode && state.sessionData) {
+        lines.push(`Chế độ         : Phiên hẹn giờ đồng bộ`);
+        lines.push(`Tên mục        : ${state.sessionData.title}`);
+        lines.push(`Mã phiên       : ${state.sessionCode}`);
+        lines.push(`Giờ hẹn quay   : ${formatFullDateTime(state.sessionData.scheduledAt)}`);
+        lines.push(`Đối tượng      : ${genderLabel(state.sessionData.gender)}`);
+      } else {
+        lines.push(`Chế độ         : Quay ngẫu nhiên trực tiếp`);
+        lines.push(`Đối tượng      : ${genderLabel(state.gender)}`);
+      }
+
+      lines.push(`Tổng số đã chọn: ${state.results.length} học sinh`);
+      lines.push("--------------------------------------------------");
+      lines.push("DANH SÁCH HỌC SINH QUAY TRÚNG:");
+      state.results.forEach((r, idx) => {
+        lines.push(
+          `${pad2(idx + 1)}. [STT ${pad2(r.id)}] ${r.name} (${genderLabel(r.gender)}) — Trúng lúc: ${formatHMS(r.lockedAt)}`
+        );
+      });
+      lines.push("==================================================");
+      return lines.join("\n");
+    }
+
+    function getTxtFilename() {
+      const d = new Date();
+      const hh = pad2(d.getHours());
+      const mm = pad2(d.getMinutes());
+      const dd = pad2(d.getDate());
+      const mo = pad2(d.getMonth() + 1);
+      const yy = String(d.getFullYear()).slice(-2);
+      return `Random-11A3-${hh}${mm}${dd}${mo}${yy}.txt`;
+    }
+
+    document.getElementById("btnCopyAll").addEventListener("click", () => {
+      if (!state.results.length) return;
+      const text = buildTxtReport();
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("Đã copy toàn bộ kết quả!"))
+        .catch(() => showToast("Trình duyệt chặn copy tự động, hãy dùng nút Tải file .TXT."));
+    });
+
+    document.getElementById("btnDownloadTxt").addEventListener("click", () => {
+      if (!state.results.length) return;
+      const blob = new Blob([buildTxtReport()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = getTxtFilename();
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã tải ${a.download}`);
+    });
+
+    /* ============================================================
+       7. CHẾ ĐỘ PHIÊN HẸN GIỜ THỜI GIAN THỰC (?session=CODE)
+    ============================================================ */
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      let deviceType = "Máy tính";
+      if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) deviceType = "Máy tính bảng";
+      else if (/Mobi|Android|iPhone|iPod/i.test(ua)) deviceType = "Điện thoại";
+
+      let os = "Khác";
+      if (/Windows/i.test(ua)) os = "Windows";
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+      else if (/Android/i.test(ua)) os = "Android";
+      else if (/Mac OS X/i.test(ua)) os = "macOS";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      let browser = "Khác";
+      if (/Edg\//i.test(ua)) browser = "Edge";
+      else if (/OPR\//i.test(ua)) browser = "Opera";
+      else if (/Chrome\//i.test(ua)) browser = "Chrome";
+      else if (/Firefox\//i.test(ua)) browser = "Firefox";
+      else if (/Safari\//i.test(ua)) browser = "Safari";
+
+      return {
+        deviceType,
+        os,
+        browser,
+        screen: `${window.screen.width}x${window.screen.height}`,
+        userAgent: ua.slice(0, 140)
+      };
+    }
+
+    function attachPresence(code) {
+      const presRef = db.ref(`presence/${code}/${state.clientId}`);
+      const detailRef = db.ref(`viewerDetails/${code}/${state.clientId}`);
+      const connectedRef = db.ref(".info/connected");
+
+      const info = detectDeviceInfo();
+      let cachedIp = "Đang lấy...";
+
+      // Lấy IP công khai nhẹ nhàng (không chặn UI)
+      fetch("https://api.ipify.org?format=json")
+        .then(r => r.json())
+        .then(d => {
+          cachedIp = d.ip || "Không rõ";
+          detailRef.update({ ip: cachedIp }).catch(() => {});
+        })
+        .catch(() => {
+          cachedIp = "Ẩn/Chặn";
+          detailRef.update({ ip: cachedIp }).catch(() => {});
+        });
+
+      const onConn = snap => {
+        if (!snap.val()) return;
+        presRef.onDisconnect().remove();
+        presRef.set(true);
+        detailRef.onDisconnect().remove();
+        detailRef.set({
+          ...info,
+          ip: cachedIp,
+          joinedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      };
+      connectedRef.on("value", onConn);
+
+      // Lắng nghe tổng số người đang xem (công khai cho mọi người)
+      const countRef = db.ref(`presence/${code}`);
+      const onCount = snap => {
+        const count = snap.numChildren();
+        document.getElementById("sessOnlineBadge").textContent = `Đang xem: ${count} người`;
+      };
+      countRef.on("value", onCount);
+
+      state.sessionListeners.push(() => {
+        connectedRef.off("value", onConn);
+        countRef.off("value", onCount);
+        presRef.remove().catch(() => {});
+        detailRef.remove().catch(() => {});
+      });
+    }
+
+    function detachSession() {
+      clearActiveTimers();
+      state.sessionListeners.forEach(fn => { try { fn(); } catch (_) {} });
+      state.sessionListeners = [];
+      state.sessionCode = null;
+      state.sessionData = null;
+      state.sessionAnimStarted = false;
+    }
+
+    function enterSessionMode(rawCode) {
+      const code = rawCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!code) return;
+      detachSession();
+      state.sessionCode = code;
+      state.results = [];
+      renderResultsPanel();
+
+      // Update URL without reloading
+      const url = new URL(window.location.href);
+      url.searchParams.set("session", code);
+      window.history.replaceState({}, "", url.toString());
+
+      document.getElementById("sessionBanner").style.display = "flex";
+      document.getElementById("normalControls").style.display = "none";
+      document.getElementById("normalTriggerWrap").style.display = "none";
+      document.getElementById("sessCodeBadge").textContent = `MÃ PHIÊN: ${code}`;
+      document.getElementById("btnAdminInspectLive").style.display = state.adminUser ? "inline-flex" : "none";
+
+      attachPresence(code);
+
+      const sessRef = db.ref(`sessions/${code}`);
+      let countdownIv = null;
+
+      const onSess = snap => {
+        const data = snap.val();
+        if (!data) {
+          document.getElementById("sessTitleDisplay").textContent = "Không tìm thấy phiên này!";
+          document.getElementById("countdownVal").textContent = "404";
+          renderIdleBoard(1, "MÃ PHIÊN KHÔNG TỒN TẠI");
+          return;
+        }
+        state.sessionData = data;
+        document.getElementById("sessTitleDisplay").textContent = data.title || "Phiên quay 11A3";
+        document.getElementById("sessTimeBadge").textContent = `Giờ quay: ${formatFullDateTime(data.scheduledAt)}`;
+        document.getElementById("sessTargetBadge").textContent = `Đối tượng: ${genderLabel(data.gender)}`;
+        document.getElementById("sessCountBadge").textContent = `Số lượng: ${data.count} bạn`;
+        boardStatusLeft.textContent = `PHIÊN #${code} • ${genderLabel(data.gender).toUpperCase()}`;
+
+        // Nếu đã có kết quả đồng bộ từ Firebase
+        if (data.result && Array.isArray(data.result.items) && !state.sessionAnimStarted) {
+          state.sessionAnimStarted = true;
+          clearInterval(countdownIv);
+          const pool = STUDENTS.filter(s => data.gender === "all" || s.gender === data.gender);
+          const finishedAt = data.result.items[data.result.items.length - 1].lockedAt;
+
+          if (serverNow() >= finishedAt) {
+            document.getElementById("countdownLabel").textContent = "Trạng thái";
+            document.getElementById("countdownVal").textContent = "ĐÃ XONG";
+          } else {
+            document.getElementById("countdownLabel").textContent = "Trạng thái";
+            document.getElementById("countdownVal").textContent = "ĐANG QUAY";
+          }
+
+          runSolariAnimation(data.result.items, pool, data.result.startedAt, data.result.seed, () => {
+            document.getElementById("countdownVal").textContent = "ĐÃ XONG";
+            state.results = data.result.items;
+            renderResultsPanel();
+          });
+          return;
+        }
+
+        // Chưa có kết quả -> chạy đồng hồ đếm ngược đồng bộ serverNow()
+        if (!data.result) {
+          renderIdleBoard(data.count, "CHỜ ĐẾN GIỜ QUAY...");
+          clearInterval(countdownIv);
+          countdownIv = setInterval(() => {
+            const diff = data.scheduledAt - serverNow();
+            if (diff <= 0) {
+              clearInterval(countdownIv);
+              document.getElementById("countdownLabel").textContent = "Trạng thái";
+              document.getElementById("countdownVal").textContent = "BẮT ĐẦU!";
+              triggerScheduledResultTransaction(code, data);
+              return;
+            }
+            const totalSec = Math.ceil(diff / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            document.getElementById("countdownLabel").textContent = "Sẽ quay sau";
+            document.getElementById("countdownVal").textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+          }, 250);
+          state.activeTimers.push(countdownIv);
+        }
+      };
+
+      sessRef.on("value", onSess);
+      state.sessionListeners.push(() => {
+        clearInterval(countdownIv);
+        sessRef.off("value", onSess);
+      });
+    }
+
+    function triggerScheduledResultTransaction(code, data) {
+      const resRef = db.ref(`sessions/${code}/result`);
+      resRef.transaction(current => {
+        if (current !== null) return; // Đã có thiết bị khác chốt trước rồi -> hủy ghi đè
+        const pool = STUDENTS.filter(s => data.gender === "all" || s.gender === data.gender);
+        const count = Math.min(data.count || 1, pool.length);
+        const startAt = Math.max(data.scheduledAt, serverNow());
+        const items = cryptoShuffle(pool).slice(0, count).map((s, idx) => ({
+          id: s.id,
+          name: s.name,
+          gender: s.gender,
+          lockedAt: startAt + (idx + 1) * DELAY_PER_STUDENT_MS
+        }));
+        return {
+          startedAt: startAt,
+          seed: randomHex(3),
+          items
+        };
+      }).catch(() => {});
+    }
+
+    function exitSessionMode() {
+      detachSession();
+      const url = new URL(window.location.href);
+      url.searchParams.delete("session");
+      window.history.replaceState({}, "", url.toString());
+
+      document.getElementById("sessionBanner").style.display = "none";
+      document.getElementById("normalControls").style.display = "block";
+      document.getElementById("normalTriggerWrap").style.display = "flex";
+      state.results = [];
+      renderResultsPanel();
+      updateNormalUI();
+      renderIdleBoard(state.pickCount);
+    }
+
+    /* ============================================================
+       8. QUẢN TRỊ VIÊN (FIREBASE AUTH + TẠO LỊCH + XEM IP/THIẾT BỊ)
+    ============================================================ */
+    const btnAdminGear = document.getElementById("btnAdminGear");
+    let adminSessionsRef = null;
+
+    auth.onAuthStateChanged(user => {
+      state.adminUser = user;
+      btnAdminGear.classList.toggle("admin-on", !!user);
+      if (state.sessionCode) {
+        document.getElementById("btnAdminInspectLive").style.display = user ? "inline-flex" : "none";
+      }
+      if (user) {
+        document.getElementById("adminUserEmail").textContent = user.email;
+      }
+    });
+
+    btnAdminGear.addEventListener("click", () => {
+      if (state.adminUser) {
+        openModal("adminPanelModal");
+        loadAdminSessions();
+      } else {
+        document.getElementById("loginError").style.display = "none";
+        openModal("adminLoginModal");
+      }
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLoginSubmit");
+      errEl.style.display = "none";
+      btn.disabled = true;
+
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(() => {
+          closeModal("adminLoginModal");
+          openModal("adminPanelModal");
+          loadAdminSessions();
+          showToast("Đăng nhập Quản trị viên thành công!");
+        })
+        .catch(err => {
+          errEl.textContent = "Sai email hoặc mật khẩu (" + err.code + ")";
+          errEl.style.display = "block";
+        })
+        .finally(() => { btn.disabled = false; });
+    });
+
+    document.getElementById("btnAdminLogout").addEventListener("click", () => {
+      auth.signOut().then(() => {
+        closeModal("adminPanelModal");
+        showToast("Đã đăng xuất Quản trị viên.");
+      });
+    });
+
+    // Mặc định thời gian hẹn +5 phút cho tiện
+    function setDefaultScheduleTime() {
+      const d = new Date(Date.now() + 5 * 60 * 1000);
+      const localISO = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      document.getElementById("fTime").value = localISO;
+    }
+
+    document.getElementById("createSessionForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!state.adminUser) return;
+      const title = document.getElementById("fTitle").value.trim();
+      let code = document.getElementById("fCode").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!code) code = "A3-" + randomHex(2);
+      const timeVal = document.getElementById("fTime").value;
+      const scheduledAt = new Date(timeVal).getTime();
+      const gender = document.getElementById("fGender").value;
+      const maxForG = STUDENTS.filter(s => gender === "all" || s.gender === gender).length;
+      const count = Math.max(1, Math.min(maxForG, parseInt(document.getElementById("fCount").value, 10) || 1));
+
+      if (!title || isNaN(scheduledAt)) return;
+
+      db.ref(`sessions/${code}`).set({
+        code,
+        title,
+        scheduledAt,
+        gender,
+        count,
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        createdBy: state.adminUser.uid
+      }).then(() => {
+        const shareUrl = `${window.location.origin}${window.location.pathname}?session=${code}`;
+        navigator.clipboard?.writeText(shareUrl).catch(() => {});
+        showToast(`Đã tạo phiên ${code} & copy link!`);
+        document.getElementById("fTitle").value = "";
+        document.getElementById("fCode").value = "";
+        setDefaultScheduleTime();
+      }).catch(err => {
+        showToast("Lỗi tạo phiên: " + err.message);
+      });
+    });
+
+    function loadAdminSessions() {
+      setDefaultScheduleTime();
+      const container = document.getElementById("adminSessionsList");
+      if (adminSessionsRef) adminSessionsRef.off();
+      adminSessionsRef = db.ref("sessions").orderByChild("createdAt").limitToLast(20);
+      adminSessionsRef.on("value", snap => {
+        const items = [];
+        snap.forEach(ch => items.push(ch.val()));
+        items.reverse();
+        if (!items.length) {
+          container.innerHTML = '<span style="font-size:12.5px; color:var(--ink-muted);">Chưa có phiên nào được tạo.</span>';
+          return;
+        }
+        container.innerHTML = "";
+        items.forEach(s => {
+          const shareUrl = `${window.location.origin}${window.location.pathname}?session=${s.code}`;
+          const done = !!(s.result && s.result.items);
+          const el = document.createElement("div");
+          el.className = "session-item";
+          el.innerHTML = `
+            <div class="session-item-top">
+              <div>
+                <strong>${s.title}</strong>
+                <span class="badge badge-amber badge-mono" style="margin-left:6px;">${s.code}</span>
+                <span class="badge ${done ? "badge-green" : ""}" style="margin-left:4px;">${done ? "Đã quay" : "Chờ giờ"}</span>
+              </div>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-muted);">${formatFullDateTime(s.scheduledAt)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--ink-muted);">
+              Đối tượng: <strong>${genderLabel(s.gender)}</strong> • Số lượng: <strong>${s.count} bạn</strong>
+            </div>
+            <div class="ctrl-group">
+              <button type="button" class="btn btn-sm btn-copy-link">Copy link</button>
+              <button type="button" class="btn btn-sm btn-open-sess">Mở phiên</button>
+              <button type="button" class="btn btn-sm btn-viewers">Xem người online / IP</button>
+              <button type="button" class="btn btn-sm btn-danger btn-del-sess">Xóa</button>
+            </div>
+          `;
+          el.querySelector(".btn-copy-link").onclick = () => {
+            navigator.clipboard?.writeText(shareUrl).then(() => showToast("Đã copy link phiên " + s.code));
+          };
+          el.querySelector(".btn-open-sess").onclick = () => {
+            closeModal("adminPanelModal");
+            enterSessionMode(s.code);
+          };
+          el.querySelector(".btn-viewers").onclick = () => openViewersInspector(s.code, s.title);
+          el.querySelector(".btn-del-sess").onclick = () => {
+            if (confirm(`Xóa phiên ${s.code} (${s.title})?`)) {
+              db.ref(`sessions/${s.code}`).remove();
+              db.ref(`presence/${s.code}`).remove();
+              db.ref(`viewerDetails/${s.code}`).remove();
+            }
+          };
+          container.appendChild(el);
+        });
+      });
+    }
+
+    function openViewersInspector(code, title) {
+      if (!state.adminUser) return;
+      document.getElementById("viewersModalTitle").textContent = `Người đang xem: ${code} (${title || ""})`;
+      openModal("viewersModal");
+      const tbody = document.getElementById("viewersTableBody");
+      const summary = document.getElementById("viewersSummary");
+
+      if (state.viewerInspectListener) state.viewerInspectListener();
+      const ref = db.ref(`viewerDetails/${code}`);
+      const handler = snap => {
+        const rows = [];
+        snap.forEach(ch => rows.push(ch.val()));
+        summary.textContent = `Tổng số thiết bị đang mở phiên này: ${rows.length} (cập nhật thời gian thực)`;
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--ink-muted);">Hiện chưa có ai đang mở phiên này.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((v, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${v.deviceType || "—"}</strong></td>
+            <td>${v.os || "—"} / ${v.browser || "—"}</td>
+            <td style="font-family:var(--font-mono);">${v.screen || "—"}</td>
+            <td style="font-family:var(--font-mono); color:var(--amber-bright);">${v.ip || "—"}</td>
+            <td style="font-family:var(--font-mono);">${v.joinedAt ? formatHMS(v.joinedAt) : "—"}</td>
+          </tr>
+        `).join("");
+      };
+      ref.on("value", handler);
+      state.viewerInspectListener = () => ref.off("value", handler);
+    }
+
+    document.getElementById("btnAdminInspectLive").addEventListener("click", () => {
+      if (state.sessionCode && state.adminUser) {
+        openViewersInspector(state.sessionCode, state.sessionData?.title || "");
+      }
+    });
+
+    /* ============================================================
+       9. MODAL HELPERS & SỰ KIỆN GIAO DIỆN
+    ============================================================ */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "viewersModal" && state.viewerInspectListener) {
+        state.viewerInspectListener();
+        state.viewerInspectListener = null;
+      }
+    }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    // Gender filter
+    document.querySelectorAll("#genderFilter .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.isRunning) return;
+        document.querySelectorAll("#genderFilter .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.gender = btn.dataset.g;
+        updateNormalUI();
+        renderIdleBoard(state.pickCount);
+      });
+    });
+
+    // Count stepper
+    const pickCountInput = document.getElementById("pickCountInput");
+    function setCount(n) {
+      const maxForG = STUDENTS.filter(s => state.gender === "all" || s.gender === state.gender).length;
+      state.pickCount = Math.max(1, Math.min(maxForG, parseInt(n, 10) || 1));
+      pickCountInput.value = state.pickCount;
+      updateNormalUI();
+      if (!state.isRunning && !state.sessionCode) renderIdleBoard(state.pickCount);
+    }
+    document.getElementById("stepMinus").addEventListener("click", () => setCount(state.pickCount - 1));
+    document.getElementById("stepPlus").addEventListener("click", () => setCount(state.pickCount + 1));
+    pickCountInput.addEventListener("change", () => setCount(pickCountInput.value));
+
+    document.getElementById("noRepeatCheck").addEventListener("change", e => {
+      state.noRepeat = e.target.checked;
+      updateNormalUI();
+    });
+
+    document.getElementById("btnResetPool").addEventListener("click", () => {
+      if (state.isRunning) return;
+      state.usedIds.clear();
+      state.results = [];
+      state.lastSeed = "READY";
+      seedBadge.textContent = "MÃ LƯỢT: #READY";
+      updateNormalUI();
+      renderResultsPanel();
+      renderIdleBoard(state.pickCount);
+      showToast("Đã đặt lại toàn bộ danh sách!");
+    });
+
+    document.getElementById("btnSound").addEventListener("click", e => {
+      state.soundOn = !state.soundOn;
+      e.target.textContent = state.soundOn ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+    });
+
+    document.getElementById("btnRosterView").addEventListener("click", () => {
+      const grid = document.getElementById("rosterGrid");
+      grid.innerHTML = STUDENTS.map(s => `
+        <div class="roster-item ${state.noRepeat && state.usedIds.has(s.id) ? "picked" : ""}">
+          <span><strong style="font-family:var(--font-mono); color:var(--amber-bright);">${pad2(s.id)}</strong> ${s.name}</span>
+          <span class="badge" style="font-size:10.5px; padding:1px 6px;">${genderLabel(s.gender)}</span>
+        </div>
+      `).join("");
+      openModal("rosterModal");
+    });
+
+    document.getElementById("btnJoinSession").addEventListener("click", () => {
+      const code = prompt("Nhập mã phiên quay hẹn giờ (VD: A3-1F2B):");
+      if (code && code.trim()) enterSessionMode(code);
+    });
+
+    document.getElementById("btnExitSession").addEventListener("click", exitSessionMode);
+    btnStartDraw.addEventListener("click", startNormalDraw);
+
+    /* ============================================================
+       10. KHỞI CHẠY
+    ============================================================ */
+    const urlSession = new URLSearchParams(window.location.search).get("session");
+    if (urlSession) {
+      enterSessionMode(urlSession);
+    } else {
+      updateNormalUI();
+      renderIdleBoard(state.pickCount);
+      renderResultsPanel();
+    }
+  </script>
+</body>
+</html>
