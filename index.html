@@ -417,8 +417,8 @@
       background: rgba(255, 255, 255, 0.04);
       pointer-events: none;
     }
-    .flap.slot { text-align: center; font-size: 13.5px; color: #e4e4e7; padding: 11px 4px; }
-    .flap.time { text-align: center; font-size: 12.5px; color: #cbd5e1; padding: 11px 4px; }
+    .flap.slot { text-align: center; font-size: 13.5px; color: #e4e4e7; padding: 11px 4px; letter-spacing: 0; }
+    .flap.time { text-align: center; font-size: 12.5px; color: #cbd5e1; padding: 11px 4px; letter-spacing: 0.01em; text-overflow: clip; }
     .flap.stat { text-align: center; font-size: 11px; padding: 11px 4px; color: var(--ink-muted); }
     .flap.stat.locked { color: var(--green); border-color: rgba(52, 211, 153, 0.35); background: var(--green-soft); }
     .flap.stat.active { color: var(--amber-bright); border-color: rgba(245, 158, 11, 0.4); background: var(--amber-soft); }
@@ -617,13 +617,13 @@
       .brand h1 { font-size: 15px; }
       .solari-board { padding: 12px 10px; }
       .solari-row {
-        grid-template-columns: 38px minmax(0, 1fr) 68px;
+        grid-template-columns: 34px minmax(0, 1fr) 82px;
         gap: 5px;
       }
       .flap.stat { display: none; }
-      .flap { font-size: 14px; padding: 10px 8px; }
-      .flap.slot { font-size: 12px; }
-      .flap.time { font-size: 11.5px; }
+      .flap { font-size: 13.5px; padding: 10px 8px; }
+      .flap.slot { font-size: 12px; padding: 10px 2px; letter-spacing: 0; }
+      .flap.time { font-size: 12px; padding: 10px 4px; letter-spacing: 0.01em; text-overflow: clip; }
       .solari-foot .btn-primary { width: 100%; height: 40px; font-size: 14px; }
       .countdown-box { width: 100%; }
     }
@@ -1683,11 +1683,16 @@
       setDefaultScheduleTime();
       const container = document.getElementById("adminSessionsList");
       if (adminSessionsRef) adminSessionsRef.off();
-      adminSessionsRef = db.ref("sessions").orderByChild("createdAt").limitToLast(20);
+      // Đọc trực tiếp toàn bộ nhánh sessions rồi sắp xếp phía client (không phụ thuộc .indexOn trên Firebase)
+      adminSessionsRef = db.ref("sessions");
       adminSessionsRef.on("value", snap => {
-        const items = [];
-        snap.forEach(ch => items.push(ch.val()));
-        items.reverse();
+        const raw = snap.val();
+        const items = raw
+          ? Object.entries(raw)
+              .map(([key, val]) => (val && typeof val === "object" ? { code: key, ...val } : null))
+              .filter(Boolean)
+              .sort((a, b) => (b.createdAt || b.scheduledAt || 0) - (a.createdAt || a.scheduledAt || 0))
+          : [];
         if (!items.length) {
           container.innerHTML = '<span style="font-size:12.5px; color:var(--ink-muted);">Chưa có phiên nào được tạo.</span>';
           return;
